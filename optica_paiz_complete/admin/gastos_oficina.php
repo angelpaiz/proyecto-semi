@@ -1,0 +1,26 @@
+<?php
+session_start();
+if(!isset($_SESSION['usuario']) || $_SESSION['rol']!='admin'){ header('Location: ../index.php'); exit(); }
+include('../includes/conexion.php');
+$desde = $_GET['desde'] ?? date('Y-m-01');
+$hasta = $_GET['hasta'] ?? date('Y-m-d');
+
+$sql = "SELECT fecha, descripcion, monto FROM gastos WHERE tipo='oficina' AND fecha BETWEEN '$desde' AND '$hasta' ORDER BY fecha DESC";
+$res = $conn->query($sql);
+?>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Gastos - Oficina</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"></head>
+<body class="container py-4">
+  <h3>Gastos - Oficina</h3>
+  <form class="row g-2 mb-3">
+    <div class="col-auto">Desde <input type="date" name="desde" class="form-control" value="<?php echo $desde; ?>"></div>
+    <div class="col-auto">Hasta <input type="date" name="hasta" class="form-control" value="<?php echo $hasta; ?>"></div>
+    <div class="col-auto"><button class="btn btn-primary">Aplicar</button></div>
+  </form>
+  <table class="table table-sm table-bordered"><thead><tr><th>Fecha</th><th>Descripción</th><th class="text-end">Monto (Q)</th></tr></thead><tbody>
+  <?php $total=0; while($g=$res->fetch_assoc()): $total += $g['monto']; ?>
+    <tr><td><?php echo $g['fecha']; ?></td><td><?php echo $g['descripcion']; ?></td><td class="text-end">Q <?php echo number_format($g['monto'],2); ?></td></tr>
+  <?php endwhile; ?></tbody>
+  <tfoot><tr><th colspan="2">Total</th><th class="text-end">Q <?php echo number_format($total,2); ?></th></tr></tfoot></table>
+  <a href="../menu.php" class="btn btn-secondary">Volver</a>
+</body></html>
